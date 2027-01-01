@@ -691,7 +691,7 @@ a{color:var(--t-ink)}a:hover{color:var(--t-mut)}
 /* selected works */
 /* cube colours (dark theme) */
 .pjc{--pjc-tile:#0D0D0C;--pjc-in:linear-gradient(135deg,#1C1B19,#0D0D0C);--pjc-in-edge:rgba(245,197,24,.35);--pjc-edge:rgba(255,236,170,.45);--pjc-groove:rgba(18,18,17,.55);--pjc-sheen:.34;
-  --pj0-bg:radial-gradient(circle at 72% 30%,#FFD23F 0,#F5C518 22%,#8A6A00 58%,#1C1B19 100%);--pj0-ink:#121211;--pj0-acc:#121211;--pj0-go:#121211;--pj0-goi:#F5C518;
+  --pj0-bg:radial-gradient(circle at 26% 76%,#FFD23F 0,#F5C518 45%,#C79A00 100%);--pj0-ink:#121211;--pj0-acc:#121211;--pj0-go:#121211;--pj0-goi:#F5C518;
   --pj1-bg:radial-gradient(circle at 28% 24%,#4CC38A 0,#1E8C58 45%,#0F3D27 100%);--pj1-ink:#F2EFE8;--pj1-acc:#F5C518;--pj1-go:#F5C518;--pj1-goi:#121211;
   --pj2-bg:linear-gradient(160deg,#F7F6F2 0%,#E6E3DC 60%,#C9C4B8 100%);--pj2-ink:#121211;--pj2-acc:#8A6A00;--pj2-go:#121211;--pj2-goi:#F5C518;
   --pj3-bg:radial-gradient(circle at 70% 75%,#3A3112 0,#1C1B19 55%,#0D0D0D 100%);--pj3-ink:#F2EFE8;--pj3-acc:#F5C518;--pj3-go:#F5C518;--pj3-goi:#121211;
@@ -709,6 +709,7 @@ a{color:var(--t-ink)}a:hover{color:var(--t-mut)}
 /* selected works: a glass 3x3 cube; each side is one project, split across nine tiles */
 .pj-grid.pj-sr{position:absolute !important;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);clip-path:inset(50%);white-space:nowrap}
 .pjx > canvas{display:none}
+.pjc.kf{outline:2px solid var(--t-ink);outline-offset:60px;border-radius:12px}
 .pjc{pointer-events:none;position:relative;margin:0 auto;width:var(--cs,360px);height:var(--cs,360px);perspective:1500px;perspective-origin:50% 45%}
 .pjc-cube{position:absolute;left:50%;top:50%;width:0;height:0;transform-style:preserve-3d;will-change:transform}
 .pjc-q{position:absolute;left:0;top:0;width:0;height:0;transform-style:preserve-3d}
@@ -1062,11 +1063,11 @@ from Uttarakhand</span><span class="st-div" aria-hidden="true"><svg viewBox="0 0
     <div class="pjc" ref="{{ setPjCube }}" aria-hidden="true"></div>
     <div class="pj-grid pj-sr" ref="{{ setPjGrid }}">
       <!-- project 01: replace the thumb with your cover image and the text with your project -->
-      <article class="pj-card" aria-label="Project 01, coming soon">
+      <article class="pj-card" aria-label="Project 01, Volio">
         <div class="pj-thumb" aria-hidden="true"><span class="pj-num">01</span></div>
         <div class="pj-meta">
-          <h3 class="t-h3" style="margin: 0; color: var(--t-ink)">Project title</h3>
-          <p class="t-label" style="margin: 0; color: var(--t-mut)">Coming soon</p>
+          <h3 class="t-h3" style="margin: 0; color: var(--t-ink)"><a data-pj="0" href="https://volio.ashish-negi.in" target="_blank" rel="noopener" style="color: inherit">Volio (opens in a new tab)</a></h3>
+          <p class="t-label" style="margin: 0; color: var(--t-mut)">AI job search agent</p>
         </div>
       </article>
       <!-- project 02: replace the thumb with your cover image and the text with your project -->
@@ -2388,14 +2389,17 @@ class Component extends DCLogic {
       bg: 'var(--pj' + k + '-bg)', ink: 'var(--pj' + k + '-ink)', acc: 'var(--pj' + k + '-acc)', go: 'var(--pj' + k + '-go)', goI: 'var(--pj' + k + '-goi)',
       dec: k === 1 || k === 4 || k === 5 ? '<span class="pjc-dots"></span>' : ridge
     }));
+    // the projects, side 01 to 06: title, short line, and the page a click opens (empty = nothing to open yet)
+    const soon = { t: 'Project title', c: 'Coming soon', url: '' };
+    const PJ = [{ t: 'Volio', c: 'AI job search agent', url: 'https://volio.ashish-negi.in' }, soon, soon, soon, soon, soon];
     const art = (k) => {
       const c = C[k], n = '0' + (k + 1);
       return '<div class="pjc-art" style="background:' + c.bg + ';color:' + c.ink + '">' +
         '<span style="color:' + c.acc + '">' + c.dec + '</span>' +
         '<span class="pjc-k" style="color:' + c.acc + '">Project ' + n + '</span>' +
         '<span class="pjc-n">' + n + '</span>' +
-        '<span class="pjc-t">Project title</span>' +
-        '<span class="pjc-c">Coming soon</span>' +
+        '<span class="pjc-t">' + PJ[k].t + '</span>' +
+        '<span class="pjc-c">' + PJ[k].c + '</span>' +
         '<span class="pjc-go" style="background:' + c.go + ';color:' + c.goI + '">' + arrow + '</span></div>';
     };
     // sides: front, right, back, left, top, bottom -> projects 01..06
@@ -2440,6 +2444,14 @@ class Component extends DCLogic {
     el.addEventListener('pointerover', (e) => { if (e.pointerType !== 'touch') focus(pick(e.target)); });
     el.addEventListener('pointerout', (e) => { if (e.pointerType === 'touch') return; const to = e.relatedTarget; if (!(to && to.closest && to.closest('.pjc-f') && el.contains(to))) { clearTimeout(this._pjRel); this._pjRel = setTimeout(release, 260); } });
     el.addEventListener('pointerdown', (e) => { if (e.pointerType !== 'touch') return; const k = pick(e.target); if (k == null) return; if (this.pjHold && this.pjFocus === k) release(); else focus(k); });
+    // a click or tap on a side with a page opens it in a new tab
+    el.addEventListener('click', (e) => { let k = pick(e.target); if (k == null && this.pjHold) k = this.pjFocus; const u = k != null && PJ[k] && PJ[k].url; if (u) window.open(u, '_blank', 'noopener'); });
+    // keyboard: focusing the project's link turns its side to the front
+    const lk = this.pjGrid && this.pjGrid.querySelector('a[data-pj]');
+    if (lk) {
+      lk.addEventListener('focus', () => { focus(+lk.dataset.pj); el.classList.add('kf'); });
+      lk.addEventListener('blur', () => { release(); el.classList.remove('kf'); });
+    }
   }
 
   // size the cube to the screen and set the scroll the section takes
