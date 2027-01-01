@@ -727,6 +727,10 @@ a{color:var(--t-ink)}a:hover{color:var(--t-mut)}
 .pjc-c{position:absolute;left:8%;bottom:9%;font-family:'DM Sans',system-ui,sans-serif;font-weight:600;font-size:calc(var(--S) * .11);line-height:1.3;letter-spacing:.1em;text-transform:uppercase;opacity:.8}
 .pjc-go{position:absolute;right:8%;bottom:8%;width:calc(var(--S) * .34);height:calc(var(--S) * .34);border-radius:50%;display:flex;align-items:center;justify-content:center}
 .pjc-go svg{width:46%;height:46%}
+.pjc-bn{background:#0c1015 center/cover no-repeat;color:#F1F7F7}
+.pjc-bt{position:absolute;left:7%;top:7%;font-family:'Syne',system-ui,sans-serif;font-weight:700;font-size:calc(var(--S) * .3);line-height:1.05;letter-spacing:-.01em}
+.pjc-bc{position:absolute;left:7%;top:18.5%;font-family:'DM Sans',system-ui,sans-serif;font-weight:600;font-size:calc(var(--S) * .125);line-height:1.3;color:#9FD9DC}
+.pjc-bn .pjc-go{background:#56C1C7;color:#0C1015}
 .pjc-r{position:absolute;left:0;right:0;bottom:0;width:100%;height:46%;opacity:.5}
 .pjc-dots{position:absolute;inset:0;background:radial-gradient(circle,currentColor 1px,transparent 1.5px) 0 0/calc(var(--S) * .16) calc(var(--S) * .16);opacity:.12}
 .pjx{background:radial-gradient(ellipse 60% 50% at 50% 58%,var(--t-gt),rgba(58,49,18,0) 70%),var(--t-bg)}
@@ -1058,7 +1062,7 @@ from Uttarakhand</span><span class="st-div" aria-hidden="true"><svg viewBox="0 0
     <div class="pj-head" ref="{{ setPjHead }}">
       <p class="t-label" style="margin: 0; color: var(--t-goldt)">Projects</p>
       <h2 id="pj-title" class="pj-title">Selected works</h2>
-      <p class="t-body" style="margin: 0; color: var(--t-mut)">Case studies I’m crafting right now. Full stories coming soon.</p>
+      <p class="t-body" style="margin: 0; color: var(--t-mut)">Start with <a href="/volio" style="pointer-events: auto; color: var(--t-ink); font-weight: 600; text-decoration: underline; text-underline-offset: 4px">Volio</a>. More case studies are coming soon.</p>
     </div>
     <div class="pjc" ref="{{ setPjCube }}" aria-hidden="true"></div>
     <div class="pj-grid pj-sr" ref="{{ setPjGrid }}">
@@ -1066,8 +1070,8 @@ from Uttarakhand</span><span class="st-div" aria-hidden="true"><svg viewBox="0 0
       <article class="pj-card" aria-label="Project 01, Volio">
         <div class="pj-thumb" aria-hidden="true"><span class="pj-num">01</span></div>
         <div class="pj-meta">
-          <h3 class="t-h3" style="margin: 0; color: var(--t-ink)"><a data-pj="0" href="https://volio.ashish-negi.in" target="_blank" rel="noopener" style="color: inherit">Volio (opens in a new tab)</a></h3>
-          <p class="t-label" style="margin: 0; color: var(--t-mut)">AI job search agent</p>
+          <h3 class="t-h3" style="margin: 0; color: var(--t-ink)"><a data-pj="0" href="/volio" style="color: inherit">Volio case study</a></h3>
+          <p class="t-label" style="margin: 0; color: var(--t-mut)">AI job agent</p>
         </div>
       </article>
       <!-- project 02: replace the thumb with your cover image and the text with your project -->
@@ -2391,9 +2395,13 @@ class Component extends DCLogic {
     }));
     // the projects, side 01 to 06: title, short line, and the page a click opens (empty = nothing to open yet)
     const soon = { t: 'Project title', c: 'Coming soon', url: '' };
-    const PJ = [{ t: 'Volio', c: 'AI job search agent', url: 'https://volio.ashish-negi.in' }, soon, soon, soon, soon, soon];
+    const PJ = [{ t: 'Volio', c: 'AI job agent', url: '/volio', banner: '/volio/img/banner.webp' }, soon, soon, soon, soon, soon];
     const art = (k) => {
       const c = C[k], n = '0' + (k + 1);
+      // a project with a banner picture shows it across the whole side, with its name in the top corner
+      if (PJ[k].banner) return '<div class="pjc-art pjc-bn" style="background-image:url(' + PJ[k].banner + ')">' +
+        '<span class="pjc-bt">' + PJ[k].t + '</span><span class="pjc-bc">' + PJ[k].c + '</span>' +
+        '<span class="pjc-go">' + arrow + '</span></div>';
       return '<div class="pjc-art" style="background:' + c.bg + ';color:' + c.ink + '">' +
         '<span style="color:' + c.acc + '">' + c.dec + '</span>' +
         '<span class="pjc-k" style="color:' + c.acc + '">Project ' + n + '</span>' +
@@ -2444,13 +2452,26 @@ class Component extends DCLogic {
     el.addEventListener('pointerover', (e) => { if (e.pointerType !== 'touch') focus(pick(e.target)); });
     el.addEventListener('pointerout', (e) => { if (e.pointerType === 'touch') return; const to = e.relatedTarget; if (!(to && to.closest && to.closest('.pjc-f') && el.contains(to))) { clearTimeout(this._pjRel); this._pjRel = setTimeout(release, 260); } });
     el.addEventListener('pointerdown', (e) => { if (e.pointerType !== 'touch') return; const k = pick(e.target); if (k == null) return; if (this.pjHold && this.pjFocus === k) release(); else focus(k); });
-    // a click or tap on a side with a page opens it in a new tab
-    el.addEventListener('click', (e) => { let k = pick(e.target); if (k == null && this.pjHold) k = this.pjFocus; const u = k != null && PJ[k] && PJ[k].url; if (u) window.open(u, '_blank', 'noopener'); });
+    // a click or tap on a side with a page opens its case study
+    el.addEventListener('click', (e) => { let k = pick(e.target); if (k == null && this.pjHold) k = this.pjFocus; const u = k != null && PJ[k] && PJ[k].url; if (!u) return; if (e.ctrlKey || e.metaKey) window.open(u, '_blank', 'noopener'); else location.href = u; });
     // keyboard: focusing the project's link turns its side to the front
     const lk = this.pjGrid && this.pjGrid.querySelector('a[data-pj]');
     if (lk) {
       lk.addEventListener('focus', () => { focus(+lk.dataset.pj); el.classList.add('kf'); });
       lk.addEventListener('blur', () => { release(); el.classList.remove('kf'); });
+    }
+    // coming back from a case study ("/#projects"): go straight to this section, skipping the intro
+    if (location.hash === '#projects') {
+      let n = 0, last = -1, stop = false;
+      const end = () => { stop = true; };
+      ['wheel', 'touchstart', 'keydown', 'pointerdown'].forEach((ev) => window.addEventListener(ev, end, { once: true, passive: true }));
+      const go = () => {
+        if (stop) return;
+        const y = this.sc ? this.navTarget('projects') : 0;
+        if (this.pjS0 && y > 0 && y !== last) { last = y; this.sc.scrollTo({ top: y, behavior: 'auto' }); }
+        if (++n < 25) setTimeout(go, 120); else { try { history.replaceState(null, '', location.pathname); } catch (e) {} }
+      };
+      setTimeout(go, 60);
     }
   }
 
