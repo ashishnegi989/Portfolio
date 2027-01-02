@@ -577,6 +577,11 @@ dialog{border:0;padding:0;margin:0;width:100vw;height:100dvh;max-width:none;max-
 #p142-2490{--x:24;--y:302;--w:344;--h:41;--fs:18;--lh:27;text-align:center;white-space:normal}
 #p142-2498{--x:0;--y:620;--w:392;--h:32;--fs:16;--lh:24;text-align:center;white-space:normal}
 }
+/* the cover always fits the window: as wide as the page, never taller than the screen under the top bar */
+#s144-2336 .st{--W:min(100cqw,1600px);--u:min(calc(var(--W)/1440),calc(max(520px,100svh - 61px)/900));width:var(--W);height:calc(900*var(--u))}
+#s144-2336 .p{left:calc(var(--x)*var(--u) + (var(--W) - 1440*var(--u))/2)}
+@media(min-width:761px){#p144-2396,#p144-2398,#p144-2399{left:calc(var(--x)*var(--u))!important}#p144-2397,#p144-2400,#p144-2401{left:calc(var(--W) - (1440 - var(--x))*var(--u))!important}}
+@media(max-width:760px){#s144-2336 .st{--W:min(100cqw,540px);--u:min(calc(var(--W)/390),calc(max(540px,100svh - 61px)/664));height:calc(664*var(--u))}#s144-2336 .p{left:calc(var(--x)*var(--u) + (var(--W) - 390*var(--u))/2)}}
 @media(max-width:350px){.bar a{font-size:14px;padding:0 9px}.bar svg{display:none}}
 </style>
 </head>
